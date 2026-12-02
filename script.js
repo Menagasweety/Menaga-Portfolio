@@ -15,18 +15,6 @@ const siteStat = document.getElementById("siteStat");
 let repositories = [];
 let activeFilter = "all";
 const feedbackWebsite = "https://customer-feedback-ai-478ierzsten73mhcms3fpf.streamlit.app/";
-const projectLinks = [
-  {
-    match: /oibsip1.?3|temperature.converter/i,
-    website: "https://menagasweety.github.io/OIBSIP1-3/",
-    repository: "https://github.com/Menagasweety/OIBSIP1-3"
-  },
-  {
-    match: /realtime.{0,12}chat|chat.{0,12}realtime/i,
-    website: "https://realtime-chat-1-4tp1.onrender.com",
-    repository: "https://github.com/Menagasweety/realtime-chat-app"
-  }
-];
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -45,13 +33,10 @@ function categoryLabel(repo) {
 }
 
 function repositoryUrl(repo) {
-  const override = projectLinks.find(project => project.match.test(`${repo.name} ${repo.description || ""}`));
-  return override ? override.repository : repo.html_url;
+  return repo.html_url;
 }
 
 function websiteUrl(repo) {
-  const override = projectLinks.find(project => project.match.test(`${repo.name} ${repo.description || ""}`));
-  if (override) return override.website;
   const value = String(repo.homepage || "").trim();
   if (/^https?:\/\//i.test(value)) return value;
   if (/^(?:[\w-]+\.)+[a-z]{2,}(?:[/:?#]|$)/i.test(value)) return `https://${value}`;
@@ -60,14 +45,13 @@ function websiteUrl(repo) {
 
 function isExcluded(repo) {
   const slug = `${repo.name} ${repo.description || ""}`.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  return /\bhtml and css\b/.test(slug) || /\bhtml css projects?\b/.test(slug) || /\bmenaga portfolio\b/.test(slug) || /\bmenaga personal portfolio\b/.test(slug);
+  return /\bhtml and css\b/.test(slug) || /\bhtml css projects?\b/.test(slug) || /\bmenaga portfolio\b/.test(slug) || /\bmenaga personal portfolio\b/.test(slug) ||
+    /\bfurngallery\b|\bfurniture e commerce\b|\brealtime chat\b|\bchat realtime\b|\btemperature converter\b|\boibsip1 3\b/.test(slug);
 }
 
 function projectTitle(repo) {
   const text = `${repo.name} ${repo.description || ""}`.toLowerCase();
   const curated = [
-    [/oibsip1.?3|temperature.converter/, "Temperature Converter"],
-    [/realtime.{0,12}chat|chat.{0,12}realtime/, "Realtime Chat Application"],
     [/food.*calorie|calorie.*food/, "AI Food Calorie Predictor"],
     [/customer.*feedback|feedback.*analysis/, "Customer Feedback Analysis"],
     [/employee.*performance|performance.*prediction/, "Employee Performance Prediction"],
@@ -106,8 +90,6 @@ function isWebsiteProject(repo) {
 function projectVisual(repo, isNotebook) {
   const text = `${repo.name} ${repo.description || ""} ${(repo.topics || []).join(" ")}`.toLowerCase();
   const svg = (label, content) => `<div class="cover-illustration"><svg viewBox="0 0 360 112" role="img" aria-label="Concept illustration: ${label}" focusable="false">${content}</svg><span class="cover-art-caption">CONCEPT VISUAL</span></div>`;
-  if (/temperature|converter/.test(text)) return svg("temperature conversion", `<path class="viz-line" d="M68 28v43a20 20 0 1 0 22 0V28a11 11 0 0 0-22 0Z"/><path class="viz-accent" d="M79 46v37"/><path class="viz-soft-line" d="M95 37h12m-12 14h8m-8 14h12"/><text class="viz-label" x="133" y="56">°C</text><path class="viz-line" d="M174 51h57m-10-10 10 10-10 10"/><text class="viz-label" x="258" y="56">°F</text><circle class="viz-dot" cx="292" cy="49" r="3"/><circle class="viz-dot viz-dot-alt" cx="307" cy="49" r="3"/><circle class="viz-dot viz-dot-third" cx="322" cy="49" r="3"/>`);
-  if (/realtime.{0,12}chat|chat.{0,12}realtime/.test(text)) return svg("real-time messaging interface", `<rect class="viz-panel" x="73" y="15" width="220" height="82" rx="12"/><circle class="viz-dot" cx="91" cy="30" r="4"/><text class="viz-small" x="102" y="33">ONLINE</text><rect class="viz-bubble" x="91" y="43" width="108" height="15" rx="7"/><rect class="viz-bubble viz-bubble-alt" x="164" y="65" width="109" height="15" rx="7"/><path class="viz-soft-line" d="M102 50h69m-53 22h95"/>`);
   if (/feedback|sentiment|review/.test(text)) return svg("customer sentiment and feedback analysis", `<rect class="viz-panel" x="50" y="17" width="260" height="80" rx="9"/><text class="viz-label" x="68" y="39">FEEDBACK</text><text class="viz-stars" x="68" y="59">★★★★★</text><path class="viz-soft-line" d="M68 75h222"/><rect class="viz-bar viz-bar-a" x="68" y="82" width="98" height="7" rx="3"/><rect class="viz-bar viz-bar-b" x="173" y="82" width="65" height="7" rx="3"/><rect class="viz-bar viz-bar-c" x="245" y="82" width="45" height="7" rx="3"/>`);
   if (/wellness|sleep|health/.test(text)) return svg("wellness analytics dashboard", `<rect class="viz-panel" x="52" y="15" width="256" height="84" rx="9"/><rect class="viz-stat" x="68" y="27" width="62" height="22" rx="4"/><rect class="viz-stat viz-stat-alt" x="137" y="27" width="62" height="22" rx="4"/><rect class="viz-stat viz-stat-third" x="206" y="27" width="85" height="22" rx="4"/><path class="viz-grid" d="M68 80h222M68 68h222"/><path class="viz-chart" d="m71 75 25-8 23 5 25-19 23 10 24-13 24 9 25-20 25 8"/><circle class="viz-dot" cx="240" cy="39" r="3"/>`);
   if (/food|calorie|nutrition/.test(text)) return svg("AI food and nutrition recognition", `<circle class="viz-plate" cx="128" cy="55" r="38"/><circle class="viz-plate-inner" cx="128" cy="55" r="26"/><path class="viz-food" d="M112 57c3-12 15-17 27-11 9 4 10 15 2 22-10 8-29 2-29-11Z"/><circle class="viz-dot" cx="118" cy="51" r="3"/><circle class="viz-dot viz-dot-alt" cx="135" cy="58" r="4"/><rect class="viz-panel" x="187" y="23" width="115" height="64" rx="8"/><path class="viz-soft-line" d="M201 42h70M201 57h48M201 72h60"/><circle class="viz-dot" cx="281" cy="42" r="4"/><circle class="viz-dot viz-dot-alt" cx="256" cy="57" r="4"/><circle class="viz-dot viz-dot-third" cx="265" cy="72" r="4"/>`);
